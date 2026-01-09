@@ -1,52 +1,21 @@
 
-import React, { useState, useEffect } from 'react';
-import { solveProblemWithAlgorithm } from '../services/geminiService';
-import { Loader2, Wand2, ArrowRight, History, Trash2 } from 'lucide-react';
-import { SolverHistory } from '../types';
+import React from 'react';
+import { useProblemSolver } from '../hooks';
+import { Loader2, Wand2, History, Trash2 } from 'lucide-react';
 
 const ProblemSolver: React.FC = () => {
-  const [problem, setProblem] = useState('');
-  const [solution, setSolution] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [history, setHistory] = useState<SolverHistory[]>([]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('musk_solver_history');
-    if (saved) setHistory(JSON.parse(saved));
-  }, []);
-
-  const saveToHistory = (newSolution: any, prob: string) => {
-    const newItem: SolverHistory = {
-      id: Date.now().toString(),
-      problem: prob,
-      solution: newSolution,
-      date: new Date().toLocaleString()
-    };
-    const updated = [newItem, ...history].slice(0, 10);
-    setHistory(updated);
-    localStorage.setItem('musk_solver_history', JSON.stringify(updated));
-  };
-
-  const clearHistory = () => {
-    setHistory([]);
-    localStorage.removeItem('musk_solver_history');
-  };
-
-  const handleSolve = async () => {
-    if (!problem.trim()) return;
-    setIsLoading(true);
-    const result = await solveProblemWithAlgorithm(problem);
-    if (result) {
-      setSolution(result);
-      saveToHistory(result, problem);
-    }
-    setIsLoading(false);
-  };
+  const {
+    problem, setProblem,
+    solution, setSolution,
+    isLoading,
+    history,
+    handleSolve,
+    clearHistory
+  } = useProblemSolver();
 
   return (
     <div className="max-w-5xl mx-auto py-8 md:py-12 px-4">
       <div className="flex flex-col lg:flex-row gap-8">
-        {/* 控制台主界面 */}
         <div className="flex-grow">
           <div className="text-center md:text-left mb-8">
             <h2 className="text-3xl md:text-4xl font-black mb-4 flex items-center gap-3">
@@ -99,7 +68,6 @@ const ProblemSolver: React.FC = () => {
           )}
         </div>
 
-        {/* 历史记录侧边栏 */}
         <div className="w-full lg:w-80 flex-shrink-0">
           <div className="glass p-6 rounded-2xl h-full">
             <div className="flex items-center justify-between mb-6">
